@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R36SX CSV Generator</title>
+    <style>
+        :root {
+            --bg-color: #0f0f0f;
+            --card-bg: #1a1a1a;
+            --accent: #00cf8d; 
+            --text: #ffffff;
+            --secondary-text: #999;
+            --border: #2a2a2a;
+            --danger: #ff4d4d;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 20px 0;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--accent);
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .description {
+            font-size: 0.85rem;
+            color: var(--secondary-text);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .toggle-container {
+            background: #111;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border);
+        }
+
+        .toggle-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        .btn {
+            background-color: var(--accent);
+            color: #000;
+            border: none;
+            padding: 14px 28px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 207, 141, 0.3);
+        }
+
+        #status {
+            margin-top: 1.5rem;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.8rem;
+            color: var(--accent);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 4px;
+            min-height: 1.2rem;
+        }
+
+        .skipped-section {
+            margin-top: 1.5rem;
+            text-align: left;
+            display: none;
+        }
+
+        .skipped-list {
+            font-size: 0.75rem;
+            background: #000;
+            color: var(--danger);
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #300;
+            margin-top: 5px;
+        }
+
+        .supported-list {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .list-header {
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .system-row {
+            font-size: 0.75rem;
+            padding: 6px 0;
+            border-bottom: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .system-name { color: #ccc; font-weight: 600; }
+        .system-ext { color: var(--secondary-text); font-family: monospace; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>R36SX <strong>filelist.csv</strong> Generator</h1>
+    <p class="description">Select a Systems folder to generate the <strong>filelist.csv</strong>. Once generated, simply copy the downloaded <strong>filelist.csv</strong> back to the Systems Folder on the R36SX SD Card.<br><br>If any Games contain a comma, you can choose between creating a batch file that will automatically rename offending files, or simply skip adding files with a comma. If Batch File is selected, it will also be created and download automatically. Copy this batch file to the same Systems folder and double click it to remove the Commas from the Filenames.</p>
+
+    <div class="toggle-container">
+        <span class="toggle-label" id="toggleLabel">Comma Strategy: <br><strong>Rename via .bat</strong></span>
+        <label class="switch">
+            <input type="checkbox" id="commaToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+    
+    <button class="btn" id="scanBtn">SELECT FOLDER</button>
+    
+    <div id="status">Ready to scan...</div>
+
+    <div id="skippedSection" class="skipped-section">
+        <div class="list-header" style="color: var(--danger);">Skipped Files (Contain Commas)</div>
+        <div id="skippedList" class="skipped-list"></div>
+    </div>
+
+    <div class="supported-list">
+        <div class="list-header">Supported Systems & Extensions</div>
+        <div class="system-row"><span class="system-name">ATARI</span> <span class="system-ext">.a26 .a78 .bin .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">FC (NES)</span> <span class="system-ext">.nes .fds .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">GB (Game Boy)</span> <span class="system-ext">.gb .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">GBA (G.B. Advance)</span> <span class="system-ext">.gba .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">GBC (G.B. Color)</span> <span class="system-ext">.gbc .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">GG (Game Gear)</span> <span class="system-ext">.gg .sms .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">MAME (Arcade)</span> <span class="system-ext">.fba .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">MD (Mega Drive)</span> <span class="system-ext">.md .gen .bin .zip .7z .smd</span></div>
+        <div class="system-row"><span class="system-name">NGPC (Neo Geo PC)</span> <span class="system-ext">.ngp .ngc .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">PCE (PC Engine)</span> <span class="system-ext">.pce .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">PS (PlayStation)</span> <span class="system-ext">.img .iso .bin .cue .pbp .chd .zip .7z</span></div>
+        <div class="system-row" style="border:none;"><span class="system-name">SFC (SNES)</span> <span class="system-ext">.sfc .smc .zip .7z</span></div>
+    </div>
+</div>
+
+<script>
+    const scanBtn = document.getElementById('scanBtn');
+    const status = document.getElementById('status');
+    const commaToggle = document.getElementById('commaToggle');
+    const toggleLabel = document.getElementById('toggleLabel');
+    const skippedSection = document.getElementById('skippedSection');
+    const skippedList = document.getElementById('skippedList');
+
+    const allowedExtensions = /\.(a26|a78|bin|nes|fds|gb|gba|gbc|gg|sms|fba|md|gen|smd|ngp|ngc|pce|img|iso|cue|pbp|chd|sfc|smc|zip|7z)$/i;
+
+    commaToggle.addEventListener('change', () => {
+        toggleLabel.innerHTML = commaToggle.checked ? 
+            "Comma Strategy: <br><strong>Skip Files</strong>" : 
+            "Comma Strategy: <br><strong>Rename via .bat</strong>";
+    });
+
+    function downloadFile(filename, content, type) {
+        const blob = new Blob([content], { type: type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    scanBtn.addEventListener('click', async () => {
+        try {
+            const dirHandle = await window.showDirectoryPicker();
+            status.innerText = "Processing files...";
+            skippedSection.style.display = 'none';
+            skippedList.innerHTML = '';
+            
+            let files = [];
+            let cueBaseNames = new Set();
+            let skippedNames = [];
+
+            for await (const entry of dirHandle.values()) {
+                if (entry.kind === 'file' && allowedExtensions.test(entry.name)) {
+                    const fileName = entry.name;
+                    const lastDotIndex = fileName.lastIndexOf('.');
+                    const baseName = fileName.substring(0, lastDotIndex);
+                    const ext = fileName.substring(lastDotIndex).toLowerCase();
+
+                    files.push({ fullName: fileName, baseName: baseName, ext: ext });
+                    
+                    if (ext === '.cue') {
+                        cueBaseNames.add(baseName.toLowerCase());
+                    }
+                }
+            }
+
+            let csvLines = [];
+            let batLines = [
+                '@echo off', 
+                'echo Renaming ROMs and matching images to remove commas...',
+                'echo.'
+            ];
+            let count = 0;
+            const skipMode = commaToggle.checked;
+
+            for (const file of files) {
+                // Skip .bin files that have a matching .cue
+                if (file.ext === '.bin' && cueBaseNames.has(file.baseName.toLowerCase())) {
+                    continue; 
+                }
+
+                if (file.fullName.includes(',')) {
+                    if (skipMode) {
+                        skippedNames.push(file.fullName);
+                        continue; 
+                    } else {
+                        let renamedROM = file.fullName.replace(/,/g, ' ');
+                        let renamedImg = file.baseName.replace(/,/g, ' ') + ".png";
+                        let originalImg = file.baseName + ".png";
+
+                        // Rename the ROM file
+                        batLines.push(`if exist "${file.fullName}" ren "${file.fullName}" "${renamedROM}"`);
+                        // Rename the matching image in the subfolder
+                        batLines.push(`if exist "images\\${originalImg}" ren "images\\${originalImg}" "${renamedImg}"`);
+                        
+                        const shortName = renamedROM.substring(0, renamedROM.lastIndexOf('.')) || renamedROM;
+                        csvLines.push(`${renamedROM},${shortName},`);
+                    }
+                } else {
+                    const shortName = file.fullName.substring(0, file.fullName.lastIndexOf('.')) || file.fullName;
+                    csvLines.push(`${file.fullName},${shortName},`);
+                }
+                count++;
+            }
+
+            if (csvLines.length === 0 && skippedNames.length === 0) {
+                status.innerText = "No matching ROM files found.";
+                return;
+            }
+
+            if (csvLines.length > 0) {
+                downloadFile('filelist.csv', csvLines.join('\n'), 'text/csv;charset=utf-8;');
+            }
+
+            if (!skipMode && batLines.length > 3) {
+                batLines.push('echo.', 'echo Done!', 'pause');
+                downloadFile('fix_names.bat', batLines.join('\r\n'), 'text/plain');
+            }
+
+            if (skippedNames.length > 0) {
+                skippedSection.style.display = 'block';
+                skippedList.innerHTML = skippedNames.map(name => `<div>• ${name}</div>`).join('');
+            }
+
+            status.innerText = `DONE: ${count} items added to list.`;
+
+        } catch (err) {
+            if (err.name === 'AbortError') {
+                status.innerText = "Scanning cancelled.";
+            } else {
+                status.innerText = "Error accessing folder.";
+                console.error(err);
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
