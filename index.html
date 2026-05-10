@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -207,10 +208,13 @@
         <div class="system-row"><span class="system-name">GB (Game Boy)</span> <span class="system-ext">.gb .zip .7z</span></div>
         <div class="system-row"><span class="system-name">GBA (G.B. Advance)</span> <span class="system-ext">.gba .zip .7z</span></div>
         <div class="system-row"><span class="system-name">GBC (G.B. Color)</span> <span class="system-ext">.gbc .zip .7z</span></div>
-        <div class="system-row"><span class="system-name">GG (Game Gear)</span> <span class="system-ext">.gg .sms .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">GG (Game Gear)</span> <span class="system-ext">.gg .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">SMS (Master System)</span> <span class="system-ext">.sms .zip .7z</span></div>
         <div class="system-row"><span class="system-name">MAME (Arcade)</span> <span class="system-ext">.fba .zip .7z</span></div>
         <div class="system-row"><span class="system-name">MD (Mega Drive)</span> <span class="system-ext">.md .gen .bin .zip .7z .smd</span></div>
         <div class="system-row"><span class="system-name">NGPC (Neo Geo PC)</span> <span class="system-ext">.ngp .ngc .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">WS (WonderSwan)</span> <span class="system-ext">.ws .zip .7z</span></div>
+        <div class="system-row"><span class="system-name">WSC (WonderSwan Color)</span> <span class="system-ext">.wsc .zip .7z</span></div>
         <div class="system-row"><span class="system-name">PCE (PC Engine)</span> <span class="system-ext">.pce .zip .7z</span></div>
         <div class="system-row"><span class="system-name">PS (PlayStation)</span> <span class="system-ext">.img .iso .bin .cue .pbp .chd .zip .7z</span></div>
         <div class="system-row" style="border:none;"><span class="system-name">SFC (SNES)</span> <span class="system-ext">.sfc .smc .zip .7z</span></div>
@@ -225,7 +229,7 @@
     const skippedSection = document.getElementById('skippedSection');
     const skippedList = document.getElementById('skippedList');
 
-    const allowedExtensions = /\.(a26|a78|bin|nes|fds|gb|gba|gbc|gg|sms|fba|md|gen|smd|ngp|ngc|pce|img|iso|cue|pbp|chd|sfc|smc|zip|7z)$/i;
+    const allowedExtensions = /\.(a26|a78|bin|nes|fds|gb|gba|gbc|gg|sms|wsc|ws|fba|md|gen|smd|ngp|ngc|pce|img|iso|cue|pbp|chd|sfc|smc|zip|7z)$/i;
 
     commaToggle.addEventListener('change', () => {
         toggleLabel.innerHTML = commaToggle.checked ? 
@@ -325,7 +329,7 @@
 
             if (skippedNames.length > 0) {
                 skippedSection.style.display = 'block';
-                skippedList.innerHTML = skippedNames.map(name => `<div>â€¢ ${name}</div>`).join('');
+                skippedList.innerHTML = skippedNames.map(name => `<div>• ${name}</div>`).join('');
             }
 
             status.innerText = `DONE: ${count} items added to list.`;
